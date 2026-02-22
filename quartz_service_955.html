@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETA 955.112 · Quartz Service Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1117;--surface:#141820;--card:#191f2a;--card2:#1e2535;
+  --border:rgba(130,175,230,.07);--border2:rgba(130,175,230,.13);
+  --text:#c2cede;--muted:#596880;--bright:#e8f0fa;
+  --blue:#4a9eff;--blue-dim:rgba(74,158,255,.09);--blue-mid:rgba(74,158,255,.16);
+  --teal:#2ec4b6;--teal-dim:rgba(46,196,182,.09);
+  --amber:#f0a500;--amber-dim:rgba(240,165,0,.09);
+  --red:#e05c5c;--red-dim:rgba(224,92,92,.09);
+  --green:#4caf7d;--green-dim:rgba(76,175,125,.09);
+  --sw:275px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-weight:300;line-height:1.7;}
+
+/* subtle scanline feel */
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(130,175,230,.012) 2px,rgba(130,175,230,.012) 4px);pointer-events:none;z-index:0;}
+
+.app{display:grid;grid-template-columns:var(--sw) 1fr;height:100vh;overflow:hidden;position:relative;z-index:1;}
+
+/* SIDEBAR */
+.sidebar{background:var(--surface);border-right:1px solid var(--border2);display:flex;flex-direction:column;overflow:hidden;}
+.sb-head{padding:22px 20px 0;flex-shrink:0;}
+.sb-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;letter-spacing:2px;text-transform:uppercase;background:var(--blue-mid);color:var(--blue);border-radius:3px;padding:3px 8px;margin-bottom:10px;}
+.sb-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:800;color:var(--bright);line-height:1.15;margin-bottom:3px;}
+.sb-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;line-height:1.6;}
+.sb-rule{height:1px;background:var(--border2);margin:14px 0 6px;}
+.sb-nav{flex:1;overflow-y:auto;padding:0 10px 10px;}
+.sb-nav::-webkit-scrollbar{width:2px;}
+.sb-nav::-webkit-scrollbar-thumb{background:rgba(74,158,255,.2);}
+.sb-grp{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2.5px;text-transform:uppercase;color:var(--blue);padding:14px 10px 5px;opacity:.7;}
+.sb-item{padding:7px 10px;border-radius:4px;cursor:pointer;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px;transition:all .14s;line-height:1.3;font-weight:400;}
+.sb-item:hover{background:var(--blue-dim);color:var(--text);}
+.sb-item.active{background:var(--blue-mid);color:var(--bright);font-weight:500;}
+.sb-step{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);min-width:18px;flex-shrink:0;transition:color .14s;}
+.sb-item.active .sb-step{color:var(--blue);}
+.sb-item:hover .sb-step{color:var(--text);}
+.sb-foot{padding:14px 18px;border-top:1px solid var(--border);flex-shrink:0;}
+.sb-foot p{font-size:10px;color:var(--muted);line-height:1.65;font-family:'JetBrains Mono',monospace;}
+
+/* MAIN */
+.main{overflow-y:auto;background:var(--bg);}
+.main::-webkit-scrollbar{width:3px;}
+.main::-webkit-scrollbar-thumb{background:rgba(74,158,255,.15);}
+.panel{display:none;padding:36px 42px 64px;max-width:880px;}
+.panel.active{display:block;}
+
+/* PAGE HEADER */
+.ph{margin-bottom:30px;}
+.ph-eyebrow{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--blue);margin-bottom:10px;opacity:.9;}
+.ph h1{font-family:'Playfair Display',serif;font-size:38px;font-weight:800;color:var(--bright);line-height:1.1;margin-bottom:10px;}
+.ph h1 .accent{color:var(--blue);}
+.ph p{font-size:14.5px;color:var(--text);max-width:640px;line-height:1.8;}
+.ph-rule{height:1px;background:linear-gradient(90deg,rgba(74,158,255,.4),transparent);margin-top:22px;}
+
+/* SECTION DIVIDER */
+.sdiv{display:flex;align-items:center;gap:12px;margin:28px 0 14px;}
+.sdiv-tag{font-family:'JetBrains Mono',monospace;font-size:9px;background:var(--blue-dim);color:var(--blue);border:1px solid rgba(74,158,255,.2);border-radius:3px;padding:2px 7px;flex-shrink:0;}
+.sdiv-line{flex:1;height:1px;background:var(--border2);}
+.sdiv-text{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);flex-shrink:0;font-weight:600;}
+
+/* PROSE */
+.prose{font-size:14.5px;color:var(--text);line-height:1.8;margin:10px 0;}
+.prose strong{color:var(--bright);font-weight:500;}
+
+/* STEP LIST */
+.step-list{display:flex;flex-direction:column;gap:6px;margin:14px 0;}
+.step-item{display:flex;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:5px;padding:12px 16px;align-items:flex-start;transition:border-color .15s;}
+.step-item:hover{border-color:var(--border2);}
+.step-num{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;color:var(--blue);min-width:22px;margin-top:2px;flex-shrink:0;line-height:1;}
+.step-title{font-size:13.5px;color:var(--bright);font-weight:500;margin-bottom:3px;line-height:1.35;}
+.step-detail{font-size:13px;color:#8a9db8;line-height:1.65;}
+.step-detail strong{color:var(--text);font-weight:500;}
+
+/* CALLOUT */
+.callout{border-left:2px solid var(--blue);padding:11px 15px;background:var(--blue-dim);border-radius:0 5px 5px 0;margin:12px 0;font-size:14px;color:var(--text);}
+.callout.teal{border-color:var(--teal);background:var(--teal-dim);}
+.callout.amber{border-color:var(--amber);background:var(--amber-dim);}
+.callout.red{border-color:var(--red);background:var(--red-dim);}
+.callout.green{border-color:var(--green);background:var(--green-dim);}
+.callout strong{color:var(--bright);font-weight:500;}
+
+/* WARN */
+.warn{background:var(--red-dim);border:1px solid rgba(224,92,92,.18);border-radius:5px;padding:13px 15px;margin:12px 0;display:flex;gap:10px;}
+.warn-icon{color:var(--red);flex-shrink:0;font-size:14px;margin-top:2px;}
+.warn-text{font-size:13.5px;color:#d0c8c0;line-height:1.7;}
+.warn-text strong{color:var(--red);}
+
+/* TEST RESULT CARD */
+.result-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:14px 0;}
+.result-card{background:var(--card);border:1px solid var(--border2);border-radius:5px;padding:15px;}
+.rc-label{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.rc-val{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:500;line-height:1;}
+.rc-val.bad{color:var(--red);}
+.rc-val.good{color:var(--green);}
+.rc-val.warn{color:var(--amber);}
+.rc-val.blue{color:var(--blue);}
+.rc-note{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4;}
+
+/* CARD GRID */
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:14px 0;}
+.cg-card{background:var(--card);border:1px solid var(--border);border-radius:5px;overflow:hidden;}
+.cg-head{padding:8px 13px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;letter-spacing:2px;text-transform:uppercase;}
+.cg-head.blue{background:var(--blue-dim);color:var(--blue);border-bottom:1px solid rgba(74,158,255,.12);}
+.cg-head.red{background:var(--red-dim);color:var(--red);border-bottom:1px solid rgba(224,92,92,.12);}
+.cg-head.green{background:var(--green-dim);color:var(--green);border-bottom:1px solid rgba(76,175,125,.12);}
+.cg-head.amber{background:var(--amber-dim);color:var(--amber);border-bottom:1px solid rgba(240,165,0,.12);}
+.cg-head.teal{background:var(--teal-dim);color:var(--teal);border-bottom:1px solid rgba(46,196,182,.12);}
+.cg-body{padding:11px 13px;font-size:13px;color:#8a9db8;line-height:1.65;}
+.cg-body strong{color:var(--bright);}
+
+/* LUBE TABLE */
+.lube-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px;}
+.lube-table th{background:var(--card2);font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--blue);padding:9px 13px;text-align:left;border-bottom:1px solid var(--border2);}
+.lube-table td{padding:9px 13px;border-bottom:1px solid var(--border);color:#bbc8dc;vertical-align:top;line-height:1.6;}
+.lube-table tr:last-child td{border-bottom:none;}
+.lube-table tr:hover td{background:var(--card2);}
+.lube-table td:first-child{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--teal);white-space:nowrap;}
+
+/* CHECKLIST */
+.checklist{list-style:none;margin:12px 0;display:flex;flex-direction:column;gap:5px;}
+.checklist li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--text);padding:7px 12px;background:var(--card);border-radius:4px;border:1px solid var(--border);}
+.checklist li::before{content:'✓';color:var(--green);font-size:11px;margin-top:3px;flex-shrink:0;font-family:'JetBrains Mono',monospace;}
+.checklist li.no::before{content:'✗';color:var(--red);}
+.checklist li.warn::before{content:'!';color:var(--amber);}
+
+/* DISASSEMBLY ORDER */
+.dis-order{background:var(--card);border:1px solid var(--border2);border-radius:5px;padding:16px;margin:14px 0;}
+.dis-title{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--blue);margin-bottom:12px;}
+.dis-list{counter-reset:dis;}
+.dis-item{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--border);}
+.dis-item:last-child{border-bottom:none;}
+.dis-n{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);min-width:20px;margin-top:2px;}
+.dis-content{flex:1;}
+.dis-part{font-size:13.5px;color:var(--bright);font-weight:500;}
+.dis-note{font-size:12px;color:var(--muted);margin-top:2px;}
+
+/* NO-WASH GRID */
+.no-wash{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:14px 0;}
+.nw-item{background:rgba(224,92,92,.06);border:1px solid rgba(224,92,92,.15);border-radius:4px;padding:9px 12px;font-size:12.5px;color:#d0b8b8;display:flex;align-items:center;gap:8px;}
+.nw-item::before{content:'✗';color:var(--red);font-family:'JetBrains Mono',monospace;font-size:10px;flex-shrink:0;}
+
+/* ASSEMBLY FLOW */
+.asm-flow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:12px 0;padding:14px;background:var(--card);border:1px solid var(--border2);border-radius:5px;}
+.asm-node{font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--blue-dim);color:var(--blue);border:1px solid rgba(74,158,255,.2);border-radius:3px;padding:3px 9px;white-space:nowrap;}
+.asm-arrow{color:var(--muted);font-size:11px;}
+
+/* MOBILE */
+.hamburger{display:none;position:fixed;top:14px;left:14px;z-index:100;background:var(--card);border:1px solid var(--border2);border-radius:4px;padding:8px 10px;cursor:pointer;color:var(--blue);font-size:16px;}
+@media(max-width:820px){
+  .app{grid-template-columns:1fr;}
+  .sidebar{position:fixed;left:-100%;top:0;height:100vh;width:280px;z-index:99;transition:left .25s;}
+  .sidebar.open{left:0;}
+  .hamburger{display:block;}
+  .panel{padding:24px 18px 56px;}
+  .main{padding-top:52px;}
+}
+</style>
+</head>
+<body>
+<button class="hamburger" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+
+<div class="app">
+<aside class="sidebar">
+  <div class="sb-head">
+    <div class="sb-badge">ETA 955.112</div>
+    <div class="sb-title">Quartz Service<br>Procedure</div>
+    <div class="sb-sub">Analogue Quartz · Full Overhaul<br>Student & Professional Reference</div>
+    <div class="sb-rule"></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-grp">Introduction</div>
+    <div class="sb-item active" onclick="nav(this,'p0')"><span class="sb-step">00</span>About Quartz Service</div>
+
+    <div class="sb-grp">Initial Inspection</div>
+    <div class="sb-item" onclick="nav(this,'p1')"><span class="sb-step">01</span>Visual Inspection</div>
+    <div class="sb-item" onclick="nav(this,'p2')"><span class="sb-step">02</span>Opening the Case</div>
+    <div class="sb-item" onclick="nav(this,'p3')"><span class="sb-step">03</span>Static Electricity Warning</div>
+
+    <div class="sb-grp">Testing</div>
+    <div class="sb-item" onclick="nav(this,'p4')"><span class="sb-step">04</span>Battery Testing</div>
+    <div class="sb-item" onclick="nav(this,'p5')"><span class="sb-step">05</span>Rate &amp; Pulse Testing</div>
+    <div class="sb-item" onclick="nav(this,'p6')"><span class="sb-step">06</span>Coil &amp; Consumption</div>
+
+    <div class="sb-grp">Disassembly</div>
+    <div class="sb-item" onclick="nav(this,'p7')"><span class="sb-step">07</span>Removing Movement &amp; Dial</div>
+    <div class="sb-item" onclick="nav(this,'p8')"><span class="sb-step">08</span>Back of Movement</div>
+    <div class="sb-item" onclick="nav(this,'p9')"><span class="sb-step">09</span>Dial Side — Date &amp; Keyless</div>
+
+    <div class="sb-grp">Cleaning</div>
+    <div class="sb-item" onclick="nav(this,'p10')"><span class="sb-step">10</span>What Not to Clean</div>
+    <div class="sb-item" onclick="nav(this,'p11')"><span class="sb-step">11</span>Cleaning Process</div>
+
+    <div class="sb-grp">Assembly</div>
+    <div class="sb-item" onclick="nav(this,'p12')"><span class="sb-step">12</span>Lubricants Reference</div>
+    <div class="sb-item" onclick="nav(this,'p13')"><span class="sb-step">13</span>Step 1 — Stem &amp; Sliding Pinion</div>
+    <div class="sb-item" onclick="nav(this,'p14')"><span class="sb-step">14</span>Step 2 — Keyless Work</div>
+    <div class="sb-item" onclick="nav(this,'p15')"><span class="sb-step">15</span>Step 3 — Setting Lever Clip</div>
+    <div class="sb-item" onclick="nav(this,'p16')"><span class="sb-step">16</span>Step 4 — Train &amp; Bridge</div>
+    <div class="sb-item" onclick="nav(this,'p17')"><span class="sb-step">17</span>Step 5 — Motion Work &amp; Calendar</div>
+    <div class="sb-item" onclick="nav(this,'p18')"><span class="sb-step">18</span>Step 6 — Date Indicator</div>
+    <div class="sb-item" onclick="nav(this,'p19')"><span class="sb-step">19</span>Step 7 — Electronic Module</div>
+
+    <div class="sb-grp">Final Testing</div>
+    <div class="sb-item" onclick="nav(this,'p20')"><span class="sb-step">20</span>Post-Service Testing</div>
+  </nav>
+  <div class="sb-foot">
+    <p>ETA Calibre 955.112<br>Analogue quartz, date<br>Full service procedure</p>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- 00 INTRO -->
+<div class="panel active" id="p0">
+  <div class="ph">
+    <div class="ph-eyebrow">Full Service Procedure</div>
+    <h1>ETA <span class="accent">955.112</span><br>Quartz Service Guide</h1>
+    <p>A step-by-step professional overhaul of an analogue quartz watch — covering initial inspection, electrical testing, disassembly, cleaning, lubrication, reassembly, and post-service verification. Based on a real service of a faulty movement with high current consumption.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="result-row">
+    <div class="result-card"><div class="rc-label">Calibre</div><div class="rc-val blue" style="font-size:18px;">ETA 955.112</div><div class="rc-note">Analogue quartz with date</div></div>
+    <div class="result-card"><div class="rc-label">Fault Found</div><div class="rc-val bad" style="font-size:18px;">3.85 μA</div><div class="rc-note">3× over spec — high train friction</div></div>
+    <div class="result-card"><div class="rc-label">Post-Service</div><div class="rc-val good" style="font-size:18px;">0.86 μA</div><div class="rc-note">Well under 1.3 μA spec</div></div>
+    <div class="result-card"><div class="rc-label">Rate</div><div class="rc-val good" style="font-size:16px;">2.63 s/mo</div><div class="rc-note">~0.1 sec/day — excellent</div></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">WHY SERVICE?</span><div class="sdiv-line"></div><span class="sdiv-text">Quartz vs. Mechanical</span></div>
+  <p class="prose">Unlike a mechanical watch, a quartz watch's train carries <strong>almost no torque</strong> — it's driven at the fast end by a tiny stepper motor, not pushed from behind by a mainspring. This means wear is extremely rare. Failures almost always come from <strong>lubricant deterioration, dirt, moisture ingress, or electronic faults</strong>.</p>
+  <p class="prose">Service intervals are therefore much longer, and many quartz watches will never need a full service in their lifetime. But when they do fail — and especially for higher-value pieces or vintage movements where replacements are unavailable — knowing how to service one properly is essential.</p>
+
+  <div class="sdiv"><span class="sdiv-tag">OVERVIEW</span><div class="sdiv-line"></div><span class="sdiv-text">Service Stages</span></div>
+  <div class="cg">
+    <div class="cg-card"><div class="cg-head blue">Initial Inspection</div><div class="cg-body">Visual check of case, dial, hands. Crown positions tested. Battery voltage measured. This often reveals the fault before disassembly begins.</div></div>
+    <div class="cg-card"><div class="cg-head blue">Electrical Testing</div><div class="cg-body">Rate, pulse detection, coil resistance, and current consumption. These tests define the fault precisely and confirm whether electronic or mechanical components are at fault.</div></div>
+    <div class="cg-card"><div class="cg-head blue">Disassembly</div><div class="cg-body">Systematic removal of electronic module, train, dial-side date and keyless work. Plastic parts set aside — they cannot be machine-cleaned.</div></div>
+    <div class="cg-card"><div class="cg-head blue">Cleaning &amp; Lubrication</div><div class="cg-body">Machine cleaning of metal parts, hand-cleaning of electronics and plastic. Three lubricants applied at specific points during reassembly.</div></div>
+    <div class="cg-card"><div class="cg-head blue">Reassembly</div><div class="cg-body">Seven distinct assembly stages following ETA's recommended sequence. Lubrication applied at each stage as parts are fitted — not all at the end.</div></div>
+    <div class="cg-card"><div class="cg-head blue">Post-Service Tests</div><div class="cg-body">Consumption re-tested and compared to pre-service figures. Stop lever function verified. Movement confirmed within specification before hands and dial are refitted.</div></div>
+  </div>
+</div>
+
+<!-- 01 VISUAL INSPECTION -->
+<div class="panel" id="p1">
+  <div class="ph">
+    <div class="ph-eyebrow">Initial Inspection · Stage 1</div>
+    <h1>Visual <span class="accent">Inspection</span></h1>
+    <p>Before opening the case, observe the watch carefully. The condition of the exterior and the behaviour of the hands can diagnose faults before any tools are picked up.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">EXTERIOR</span><div class="sdiv-line"></div><span class="sdiv-text">What to Look For</span></div>
+  <ul class="checklist">
+    <li>Case, crystal, and strap/bracelet condition — note any corrosion, dents, or scratches that might indicate moisture ingress</li>
+    <li>Dial and hands — are any hands touching each other, touching the dial, or catching the crystal?</li>
+    <li>Hand alignment — are all hands centred and correctly seated?</li>
+  </ul>
+
+  <div class="sdiv"><span class="sdiv-tag">BEHAVIOUR</span><div class="sdiv-line"></div><span class="sdiv-text">Reading the Seconds Hand</span></div>
+  <div class="cg">
+    <div class="cg-card"><div class="cg-head amber">EOL Indication</div><div class="cg-body">Seconds hand moves <strong>forward 4 seconds at 4-second intervals</strong> instead of ticking normally. This is the End-of-Life signal — the battery is almost dead. The circuit programmes this deliberately to alert the owner.</div></div>
+    <div class="cg-card"><div class="cg-head amber">Erratic Movement</div><div class="cg-body">Seconds hand moving slightly <strong>back and forth</strong> rather than stepping forward cleanly. This suggests the battery lacks sufficient power to drive the mechanism — components may still be serviceable.</div></div>
+    <div class="cg-card"><div class="cg-head green">Normal Operation</div><div class="cg-body">Seconds hand advances <strong>one step per second</strong>, cleanly and consistently. The movement and battery are functioning correctly.</div></div>
+    <div class="cg-card"><div class="cg-head red">No Movement</div><div class="cg-body">Seconds hand completely still. Could be a flat battery, failed coil, blocked train, or dead IC. Testing is required to determine the cause.</div></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">CROWN</span><div class="sdiv-line"></div><span class="sdiv-text">Keyless Mechanism Test — Three Positions</span></div>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">IN</div><div class="step-body"><div class="step-title">Crown fully pressed in — watch runs</div><div class="step-detail">Normal running position. Crown turns freely with no resistance and no effect on the hands. The movement should be running in this position.</div></div></div>
+    <div class="step-item"><div class="step-num">MID</div><div class="step-body"><div class="step-title">Crown pulled out one click — date correction</div><div class="step-detail">Turning the crown in one direction advances the date indicator. Turning in the opposite direction should have no effect — the corrector disengages. The click into this position should be positive and firm.</div></div></div>
+    <div class="step-item"><div class="step-num">OUT</div><div class="step-body"><div class="step-title">Crown fully pulled out — hands setting</div><div class="step-detail">The watch stops (an inbuilt switch cuts the motor pulses), allowing precise time setting. The hands should move when the crown is turned. Pushing the crown back in restarts the watch.</div></div></div>
+  </div>
+</div>
+
+<!-- 02 OPENING THE CASE -->
+<div class="panel" id="p2">
+  <div class="ph">
+    <div class="ph-eyebrow">Initial Inspection · Stage 2</div>
+    <h1>Opening <span class="accent">the Case</span></h1>
+    <p>Dirt at the case joint is the biggest contamination risk. Clean before opening — and use the knife in the correct direction, or you risk destroying the coil.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">PREP</span><div class="sdiv-line"></div><span class="sdiv-text">Before the Case Knife Goes In</span></div>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Clean the case-back joint thoroughly</div><div class="step-detail">Skin cells, dust, and fine grit accumulate in the joint and will fall directly onto the movement when opened. Use pegwood to clean around the entire joint. Then use Rodico to lift any remaining contamination. If a strap is blocking access, remove the spring bars first.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Identify the case back type</div><div class="step-detail">Screw backs require a case opener tool or friction ball. <strong>Snap backs require extra care</strong> — the case knife must be controlled precisely. Many quartz watches have snap backs.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Insert the case knife at the notch</div><div class="step-detail">Place the knife blade firmly into the joint notch. Hold the back with your left thumb while twisting the knife. Turn in the direction that keeps the blade edge against the flange on the case back — this is critical.</div></div></div>
+  </div>
+
+  <div class="warn"><span class="warn-icon">⚠</span><div class="warn-text"><strong>Direction matters absolutely.</strong> If the knife is turned the wrong way, the blade slides off the flange and skips across the movement interior when the back separates. The coil sits near the edge of the case and is <strong>directly in the path of a slipping knife blade</strong>. A destroyed coil means a new electronic module. Always check which direction to open before applying force.</div></div>
+
+  <div class="sdiv"><span class="sdiv-tag">NOTE</span><div class="sdiv-line"></div><span class="sdiv-text">After Opening</span></div>
+  <p class="prose">Rest the watch face-down on a case cushion to prevent glass scratching. The battery and main components are now visible. Do not touch anything with bare fingers — wear finger cots throughout the service.</p>
+  <div class="callout teal"><strong>Water-resistant cases</strong> have a pronounced rubber gasket in the case back groove. Note its condition when the back comes off — it should be replaced with an original-specification gasket and lightly greased with silicone grease on reassembly to maintain the water resistance rating.</div>
+</div>
+
+<!-- 03 STATIC -->
+<div class="panel" id="p3">
+  <div class="ph">
+    <div class="ph-eyebrow">Initial Inspection · Important Warning</div>
+    <h1>Static <span class="accent">Electricity</span></h1>
+    <p>The integrated circuit in a quartz watch can be destroyed by electrostatic discharge. The risk is lower with modern movements, but vintage calibres and older ICs are significantly more vulnerable.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">RISK</span><div class="sdiv-line"></div><span class="sdiv-text">Why This Matters</span></div>
+  <p class="prose">CMOS integrated circuits — the type used in quartz watches — are sensitive to electrostatic discharge (ESD). A charge built up in the watchmaker's body can arc through the IC when contact is made, destroying microscopic circuit paths invisibly. The watch simply stops working and there is no repair possible — the electronic module must be replaced.</p>
+  <p class="prose">Modern IC designs are more robust, and most professional watchmakers work without formal ESD precautions on contemporary movements. <strong>However, vintage quartz movements (1970s–1980s) present a much higher risk</strong> — and replacement modules for these may no longer be available.</p>
+
+  <div class="cg">
+    <div class="cg-card"><div class="cg-head blue">Low Risk Actions</div><div class="cg-body">Wearing natural fibre clothing (cotton, wool). Working on non-carpeted floors. Keeping the workbench free of synthetic materials. Using a grounded workbench mat.</div></div>
+    <div class="cg-card"><div class="cg-head amber">Higher Risk Actions</div><div class="cg-body">Walking on synthetic carpet before touching the movement. Wearing acrylic or polyester clothing. Low humidity environments (dry weather). Handling the IC directly.</div></div>
+    <div class="cg-card"><div class="cg-head green">Best Practice</div><div class="cg-body">Touch a grounded metal surface (water pipe, grounded tool rack) before picking up the movement. Use plastic or anti-static tweezers when handling the electronic module. For vintage movements, use an antistatic wristband.</div></div>
+    <div class="cg-card"><div class="cg-head red">Vintage Warning</div><div class="cg-body"><strong>Do not take chances with vintage movements.</strong> If the electronic module for a 1970s calibre is no longer available, a single static discharge makes the watch permanently unserviceable. Full ESD precautions are warranted.</div></div>
+  </div>
+</div>
+
+<!-- 04 BATTERY TESTING -->
+<div class="panel" id="p4">
+  <div class="ph">
+    <div class="ph-eyebrow">Testing · Stage 1</div>
+    <h1>Battery <span class="accent">Testing</span></h1>
+    <p>Testing the battery first eliminates the most obvious fault — a flat cell. This watch showed 0.67V. A good silver oxide battery reads 1.55–1.59V. Anything below 1.45V is unserviceable.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">RESULTS</span><div class="sdiv-line"></div><span class="sdiv-text">This Watch's Battery Readings</span></div>
+  <div class="result-row">
+    <div class="result-card"><div class="rc-label">In Watch (test point #1)</div><div class="rc-val bad">0.67V</div><div class="rc-note">Critically flat. Replace immediately.</div></div>
+    <div class="result-card"><div class="rc-label">Battery Removed</div><div class="rc-val bad">0.63V</div><div class="rc-note">Even lower out of watch</div></div>
+    <div class="result-card"><div class="rc-label">Good Battery Range</div><div class="rc-val good">1.45–1.59V</div><div class="rc-note">Silver oxide spec</div></div>
+    <div class="result-card"><div class="rc-label">New Battery</div><div class="rc-val good">1.59V</div><div class="rc-note">Fully charged</div></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">PROCEDURE</span><div class="sdiv-line"></div><span class="sdiv-text">Testing In Situ</span></div>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Connect probes at test point #1</div><div class="step-detail">The black (negative) probe contacts the negative test point on the movement — consult the ETA technical sheet for the exact location on the 955.112. The positive probe contacts the main plate, using a screw as the contact point. <strong>Polarity is important</strong> — reversed probes will give an incorrect reading.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Select "Battery" test mode on tester</div><div class="step-detail">The Horotec Flash Tester and similar instruments have a dedicated battery test mode. Apply probes and read the voltage.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Remove battery to inspect physically</div><div class="step-detail">Loosen (do not remove) the battery clamp screw — the bridle. Use <strong>plastic tweezers only</strong> to remove the battery. Metal tweezers can short-circuit the battery terminals. Inspect the gasket seal for white crystal formation indicating electrolyte leakage.</div></div></div>
+  </div>
+
+  <div class="callout amber"><strong>Replace the battery regardless of voltage.</strong> A silver oxide cell maintains constant voltage until almost fully depleted — you cannot determine remaining life from a voltage reading alone. Once the watch has been opened, always fit a fresh cell. Specify the correct size and type (low drain for simple analogue, high drain for backlights/alarms).</div>
+
+  <div class="sdiv"><span class="sdiv-tag">LEAK</span><div class="sdiv-line"></div><span class="sdiv-text">Signs of Battery Leakage</span></div>
+  <p class="prose">White crystals forming on the battery seal indicate electrolyte has escaped. This is potassium or sodium hydroxide — corrosive to metal components. If leakage has occurred, inspect the battery clamp, cell contacts, and nearby circuit board traces carefully. A partially leaked battery requires urgent attention — extended exposure corrodes the main plate and can necessitate component replacement.</p>
+</div>
+
+<!-- 05 RATE & PULSE -->
+<div class="panel" id="p5">
+  <div class="ph">
+    <div class="ph-eyebrow">Testing · Stage 2</div>
+    <h1>Rate &amp; <span class="accent">Pulse Testing</span></h1>
+    <p>After the battery, the next tests check whether the electronic components are working. Rate testing measures crystal accuracy. Pulse testing confirms whether the motor is receiving signals and the train is running.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">RATE</span><div class="sdiv-line"></div><span class="sdiv-text">Checking the Crystal Oscillator Rate</span></div>
+  <p class="prose">The Flash Tester receives magnetic signals from the stepper motor and measures the <strong>pulse period stability</strong> — effectively how consistently the crystal is vibrating and the inhibition function correcting for frequency variation.</p>
+
+  <div class="result-row">
+    <div class="result-card"><div class="rc-label">Rate — This Watch</div><div class="rc-val good">2.63 s/mo</div><div class="rc-note">~0.09 sec/day — excellent condition</div></div>
+    <div class="result-card"><div class="rc-label">Interpretation</div><div class="rc-val blue" style="font-size:15px;">Crystal OK</div><div class="rc-note">IC and inhibition working correctly</div></div>
+  </div>
+
+  <div class="callout teal"><strong>If the rate is very poor</strong> — significantly outside the normal range — suspect a cracked crystal housing or IC damage from a short circuit. The crystal enclosure (the small metallic can on the circuit board) may be physically cracked. The IC programming doesn't change under normal operation, so if the rate has drifted far from specification, something has damaged the electronics.</div>
+
+  <div class="sdiv"><span class="sdiv-tag">PULSE</span><div class="sdiv-line"></div><span class="sdiv-text">Checking Motor Pulses</span></div>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">→</div><div class="step-body"><div class="step-title">Connect the signal sensor and listen for the beep</div><div class="step-detail">The Flash Tester detects the magnetic pulses from the stepper motor through the case. A reassuring beep every second, with the signal indicator illuminating at 1-second intervals, confirms that the IC is generating pulses and the motor is receiving them.</div></div></div>
+    <div class="step-item"><div class="step-num">→</div><div class="step-body"><div class="step-title">No pulse detected → check the coil</div><div class="step-detail">If the tester receives no signal, the issue is either in the coil (open circuit, damaged winding) or the IC itself. Proceed to coil resistance testing before assuming IC failure.</div></div></div>
+    <div class="step-item"><div class="step-num">→</div><div class="step-body"><div class="step-title">Pulse present but watch not running → check mechanical train</div><div class="step-detail">If pulses are confirmed but the seconds hand isn't moving, the problem is mechanical — a blocked or jammed train wheel, dust, or a detached/bent hand catching on the dial or another hand.</div></div></div>
+  </div>
+
+  <div class="callout green"><strong>This watch:</strong> Pulse detected, signal indicator flashing at 1-second intervals, seconds hand moving. Electronic components confirmed working. Train confirmed functional. The problem must be friction in the train — confirmed by the consumption test on the next page.</div>
+</div>
+
+<!-- 06 COIL & CONSUMPTION -->
+<div class="panel" id="p6">
+  <div class="ph">
+    <div class="ph-eyebrow">Testing · Stage 3</div>
+    <h1>Coil Resistance &amp; <span class="accent">Consumption</span></h1>
+    <p>The coil resistance confirms whether the motor winding is intact. Current consumption is the most diagnostic test — it directly reveals whether the train is running freely or fighting friction.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">COIL</span><div class="sdiv-line"></div><span class="sdiv-text">Resistance Test — ETA 955.112</span></div>
+  <div class="result-row">
+    <div class="result-card"><div class="rc-label">Specification</div><div class="rc-val blue" style="font-size:16px;">1.3–1.8 kΩ</div><div class="rc-note">Acceptable range for 955.112</div></div>
+    <div class="result-card"><div class="rc-label">This Watch</div><div class="rc-val good">1.537 kΩ</div><div class="rc-note">Mid-range — coil is intact</div></div>
+  </div>
+
+  <div class="callout"><strong>Interpret coil resistance results:</strong> Infinite resistance (open circuit) means the coil wire is broken — replace electronic module. Below-spec resistance means coil turns are shorted — replace module. Normal resistance means the coil is fine and the fault lies elsewhere.</div>
+
+  <div class="sdiv"><span class="sdiv-tag">CONSUMPTION</span><div class="sdiv-line"></div><span class="sdiv-text">Current Consumption Test — The Critical Diagnostic</span></div>
+  <p class="prose">Current consumption is measured over two minutes to get a stable average. The tester supplies 1.55V (simulating a fresh battery) and measures how many microamps the movement draws. High consumption means the motor is working harder than it should — almost always caused by <strong>friction in the gear train</strong>.</p>
+
+  <div class="result-row">
+    <div class="result-card"><div class="rc-label">Specification</div><div class="rc-val blue" style="font-size:16px;">&lt;1.3 μA</div><div class="rc-note">Maximum acceptable consumption</div></div>
+    <div class="result-card"><div class="rc-label">Pre-Service</div><div class="rc-val bad">3.85 μA</div><div class="rc-note">3× over spec — fault confirmed</div></div>
+    <div class="result-card"><div class="rc-label">Post-Service</div><div class="rc-val good">0.86 μA</div><div class="rc-note">Well within spec — service successful</div></div>
+  </div>
+
+  <div class="callout amber"><strong>Diagnosis confirmed:</strong> Coil resistance is normal → the electronic module is healthy. Consumption is 3× over spec → the train has significant friction. The watch needs a full service: disassembly, cleaning, and fresh lubrication of the train pivots.</div>
+
+  <div class="sdiv"><span class="sdiv-tag">LOGIC</span><div class="sdiv-line"></div><span class="sdiv-text">Fault-Finding Decision Tree</span></div>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">?</div><div class="step-body"><div class="step-title">No pulse from motor</div><div class="step-detail">→ Check battery voltage. If good, check coil resistance. If coil is open or shorted, replace electronic module. If coil is normal, suspect IC failure — replace module.</div></div></div>
+    <div class="step-item"><div class="step-num">?</div><div class="step-body"><div class="step-title">Pulse present, watch not running</div><div class="step-detail">→ Mechanical fault. Inspect train for jammed wheel, bent/touching hands, or debris. Clean and lubricate the train.</div></div></div>
+    <div class="step-item"><div class="step-num">?</div><div class="step-body"><div class="step-title">Watch running, consumption high</div><div class="step-detail">→ Coil normal → train friction. Service required. Coil abnormal → electronic fault.</div></div></div>
+    <div class="step-item"><div class="step-num">?</div><div class="step-body"><div class="step-title">Watch running, rate very poor</div><div class="step-detail">→ Crystal housing cracked, or IC compromised by prior short circuit. Check physical condition of crystal can. If IC has inhibition, poor rate may indicate programming issue — replace IC.</div></div></div>
+  </div>
+</div>
+
+<!-- 07 REMOVING MOVEMENT -->
+<div class="panel" id="p7">
+  <div class="ph">
+    <div class="ph-eyebrow">Disassembly · Stage 1</div>
+    <h1>Removing Movement <span class="accent">&amp; Dial</span></h1>
+    <p>The movement is secured by a case ring and two screws. The stem must come out before the movement can be extracted. Once out, use the stem as a handle to manoeuvre the movement without touching components.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">STEM</span><div class="sdiv-line"></div><span class="sdiv-text">Releasing the Winding Stem</span></div>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Locate the setting lever tip</div><div class="step-detail">On the 955.112, the end of the setting lever projects slightly above the circuit board. The release point is accessible with a small screwdriver from above.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Press the setting lever downward while pulling the stem</div><div class="step-detail">Use a fine screwdriver to press the setting lever tip downward — this disengages it from the stem groove. Simultaneously pull the crown outward and the stem will slide free.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Remove case screws and case ring</div><div class="step-detail">Undo both case screws with a correctly fitting screwdriver — width and thickness must match the slot. Remove the case ring by using a screwdriver in its three slots to gently prise it out, working around the slots in turn. Do not force it in one place.</div></div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-body"><div class="step-title">Let the movement fall onto the cushion</div><div class="step-detail">Turn the case face-down over a case cushion and allow the movement to slide out gently. Reinsert the stem immediately — use the crown as a handling grip throughout the service to avoid touching components directly.</div></div></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">DIAL &amp; HANDS</span><div class="sdiv-line"></div><span class="sdiv-text">Removal Sequence</span></div>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">5</div><div class="step-body"><div class="step-title">Remove hands using the hand remover</div><div class="step-detail">Use a hand remover with plastic feet. Protect the dial surface with a thin strip of polythene film placed under the hands. Position the claws under the hour hand, squeeze — the feet press the dial and the hands lift upward. The polythene captures the hands and prevents loss. Do this for each hand in turn.</div></div></div>
+    <div class="step-item"><div class="step-num">6</div><div class="step-body"><div class="step-title">Release the dial clips and remove the dial</div><div class="step-detail">Turn the movement over — two spring clips on the edge of the movement each press against a dial foot. Rotate each clip on its pivot to release the foot. With both clips open, hold the movement by the stem and turn it over — the dial will fall clear. If it sticks, gently press the dial feet from the back.</div></div></div>
+    <div class="step-item"><div class="step-num">7</div><div class="step-body"><div class="step-title">Remove the hour wheel immediately</div><div class="step-detail">Once the dial is off, the hour wheel is unsupported and likely to fall and be lost. Lift it away and store it safely with its dial washer before proceeding.</div></div></div>
+  </div>
+</div>
+
+<!-- 08 BACK OF MOVEMENT -->
+<div class="panel" id="p8">
+  <div class="ph">
+    <div class="ph-eyebrow">Disassembly · Stage 2</div>
+    <h1>Back of Movement — <span class="accent">Electronic Components</span></h1>
+    <p>Electronic components are removed in a specific order. Work carefully near the coil — it is the most fragile and expensive component in the movement. One wrong screwdriver slip and the electronic module is destroyed.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">ORDER</span><div class="sdiv-line"></div><span class="sdiv-text">Removal Sequence — Back of Movement</span></div>
+  <div class="dis-order">
+    <div class="dis-title">Remove in this exact order</div>
+    <div class="dis-list">
+      <div class="dis-item"><div class="dis-n">①</div><div class="dis-content"><div class="dis-part">Upper magnetic screen</div><div class="dis-note">One screw holds it (red arrow). But first remove the two electronic module screws near the coil before loosening the screen screw.</div></div></div>
+      <div class="dis-item"><div class="dis-n">②</div><div class="dis-content"><div class="dis-part">Electronic module</div><div class="dis-note">Held by screws (note: one screw is shorter than the others — record its position). Coil and negative battery terminal are integral. Use plastic tweezers.</div></div></div>
+      <div class="dis-item"><div class="dis-n">③</div><div class="dis-content"><div class="dis-part">Electronic module distance piece</div><div class="dis-note">Located by two steady pins, rests in place — simply lift away.</div></div></div>
+      <div class="dis-item"><div class="dis-n">④</div><div class="dis-content"><div class="dis-part">Battery bridle</div><div class="dis-note">The battery clamp — just lift free once the module is removed.</div></div></div>
+      <div class="dis-item"><div class="dis-n">⑤</div><div class="dis-content"><div class="dis-part">Battery insulator</div><div class="dis-note">Thin plastic sheet preventing battery-to-main-plate short. Do not wash.</div></div></div>
+      <div class="dis-item"><div class="dis-n">⑥</div><div class="dis-content"><div class="dis-part">Train bridge</div><div class="dis-note">One screw. Lift straight up away from the plate — do not slide sideways, which damages the delicate train pivots.</div></div></div>
+    </div>
+  </div>
+
+  <div class="warn"><span class="warn-icon">⚠</span><div class="warn-text"><strong>Remove the electronic module screws near the coil BEFORE loosening the magnetic screen screw.</strong> The upper magnetic screen provides protection for the coil from a slipping screwdriver. If you remove the screen first, the coil is fully exposed during the module screw removal — the highest-risk moment of the entire disassembly.</div></div>
+
+  <div class="sdiv"><span class="sdiv-tag">TRAIN</span><div class="sdiv-line"></div><span class="sdiv-text">Removing the Train Wheels</span></div>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">→</div><div class="step-body"><div class="step-title">Lift the four arbors from the plate</div><div class="step-detail">The intermediate, second, rotor, and third arbors can all be lifted out once the train bridge is removed. Use non-magnetic or plastic tweezers for the rotor — steel tweezers become magnetised quickly and will attract the rotor rather than grip it.</div></div></div>
+    <div class="step-item"><div class="step-num">→</div><div class="step-body"><div class="step-title">Stator — do not remove on the 955.112</div><div class="step-detail">On this calibre, the stator is retained by a pin through the plate and <strong>cannot be removed from the dial side</strong>. Do not attempt to prise it free — it is fragile and will crack. It can be cleaned in situ. On other calibres where the stator is not fixed, turn the plate over and tap gently — it will fall clear.</div></div></div>
+    <div class="step-item"><div class="step-num">→</div><div class="step-body"><div class="step-title">Remove stop lever, switch, and setting lever spring clip</div><div class="step-detail">The stop lever and switch lifts away freely. The setting lever spring clip requires compressing with tweezers and sliding sideways so the slot exits the recess at the end of the setting lever. Use Rodico to catch the spring clip if you're not confident — it's under tension and will jump.</div></div></div>
+  </div>
+
+  <div class="callout"><strong>Short screw note:</strong> One of the screws securing the electronic module is shorter than the others. Record which position it came from. Fitting a long screw in a short-screw position can crack the plate or damage underlying components.</div>
+</div>
+
+<!-- 09 DIAL SIDE -->
+<div class="panel" id="p9">
+  <div class="ph">
+    <div class="ph-eyebrow">Disassembly · Stage 3</div>
+    <h1>Dial Side — Date <span class="accent">&amp; Keyless Work</span></h1>
+    <p>With the back components removed, the movement is turned over to dismantle the date mechanism and keyless work. The date indicator must be removed before most keyless parts can be accessed.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">DATE</span><div class="sdiv-line"></div><span class="sdiv-text">Removing the Date Indicator</span></div>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Loosen minute train bridge screw and maintaining plate screw</div><div class="step-detail">The date indicator is held between the minute train bridge and the maintaining plate. Loosen (not necessarily remove) both screws to release the indicator. The maintaining plate can be left in place to prevent the date jumper from being lost.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Slide the date indicator out with plastic tweezers</div><div class="step-detail">Use plastic tweezers only — steel tweezers can scratch the printed surface. Slide the indicator sideways from under the minute train bridge, then lift it clear. Store face-up on tissue — it's easily damaged.</div></div></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">KEYLESS</span><div class="sdiv-line"></div><span class="sdiv-text">Dismantling Keyless Work &amp; Motion Work</span></div>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Remove from under the minute train bridge</div><div class="step-detail">Lift out in order: minute wheel, date corrector, setting wheel, yoke. The setting lever jumper is tensioned — be ready for it to spring free when the setting lever is removed. Use Rodico nearby to catch it.</div></div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-body"><div class="step-title">Hold the sliding pinion while removing the stem</div><div class="step-detail">Before removing the stem, grip the sliding pinion with tweezers — it will fall free the moment the stem comes out. Remove the stem and then set the sliding pinion aside safely.</div></div></div>
+    <div class="step-item"><div class="step-num">5</div><div class="step-body"><div class="step-title">Remove the date mechanism</div><div class="step-detail">Remove the maintaining plate, date jumper (it's slightly tensioned — control it with tweezers), intermediate date wheel, date indicator driving wheel, and cannon pinion with driving wheel. Note: the hour wheel drives the intermediate date wheel — these gears are not meshing directly. The entire date chain only closes when the hour wheel is in place.</div></div></div>
+  </div>
+
+  <p class="prose">The movement is now completely dismantled and ready for cleaning.</p>
+</div>
+
+<!-- 10 WHAT NOT TO CLEAN -->
+<div class="panel" id="p10">
+  <div class="ph">
+    <div class="ph-eyebrow">Cleaning · Critical Rules</div>
+    <h1>What <span class="accent">Not to Clean</span></h1>
+    <p>Several components in a quartz movement will be destroyed by the cleaning machine. This list is non-negotiable — putting any of these through the machine causes irreversible damage.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">NEVER</span><div class="sdiv-line"></div><span class="sdiv-text">Do Not Put These in the Cleaning Machine</span></div>
+  <div class="no-wash">
+    <div class="nw-item">Battery insulator</div>
+    <div class="nw-item">Electronic module (circuit)</div>
+    <div class="nw-item">Coil</div>
+    <div class="nw-item">Battery</div>
+    <div class="nw-item">Date indicator disc</div>
+    <div class="nw-item">Rotor</div>
+    <div class="nw-item">Stator (if removable)</div>
+    <div class="nw-item">Dial</div>
+    <div class="nw-item">Hands</div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">REASONS</span><div class="sdiv-line"></div><span class="sdiv-text">Why Each Is Excluded</span></div>
+  <div class="cg">
+    <div class="cg-card"><div class="cg-head red">Electronic Module &amp; Coil</div><div class="cg-body">Cleaning solvents attack the coil wire insulation and can penetrate the IC. The coil wires are so fine they will dissolve or fuse. Result: dead module, no replacement possible for rare calibres.</div></div>
+    <div class="cg-card"><div class="cg-head red">Rotor</div><div class="cg-body">The permanent magnet in the rotor attracts metallic swarf and particles from the cleaning fluid and previous batches. These particles then contaminate the stator and train. The rotor is also affected by heat from ultrasonic cycles.</div></div>
+    <div class="cg-card"><div class="cg-head red">Date Indicator &amp; Dial</div><div class="cg-body">Printed plastic components. Solvents dissolve the printing and warp the plastic. The dial lacquer will bubble or peel. Clean only with a soft blower or very slightly damp pegwood — never solvents.</div></div>
+    <div class="cg-card"><div class="cg-head red">Hands</div><div class="cg-body">The lume plots (luminous compounds) on hands are attacked by cleaning solvents. The plated or painted surfaces can be stripped. Clean hands individually with Rodico or a soft brush if needed.</div></div>
+  </div>
+
+  <div class="callout teal"><strong>Cleaning the electronic module:</strong> If the module itself needs cleaning, wipe gently with 99% IPA (isopropyl alcohol) or a specialist electronic circuit cleaner. Do not submerge. Allow to dry completely before reassembly.<br><br><strong>Cleaning the rotor:</strong> Use Rodico, pressed and rolled over all surfaces. The Rodico lifts metallic particles mechanically — rinse it in fresh pieces until no more particles are visible. Use fresh Rodico for the final clean.</div>
+</div>
+
+<!-- 11 CLEANING PROCESS -->
+<div class="panel" id="p11">
+  <div class="ph">
+    <div class="ph-eyebrow">Cleaning · Process</div>
+    <h1>Cleaning <span class="accent">Process</span></h1>
+    <p>Metal parts go through the machine. Jewel holes need hand-cleaning with pegwood before and after. Every hole must be inspected under magnification — residue in a jewel blocks oil from reaching the pivot.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">MACHINE</span><div class="sdiv-line"></div><span class="sdiv-text">Machine Cleaning — Metal Parts</span></div>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Sort parts into baskets by type</div><div class="step-detail">Keep associated parts together — main plate in one basket, bridges in another, small levers together, screws in fine mesh. Associated parts are more easily checked and returned to the correct positions. Even the smallest screws for the 955.112 will not fall through fine wire mesh.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Run the cleaning cycle</div><div class="step-detail">Typical cycle: two solvent wash baths, two or three rinse baths, warm air dry. Modern machines combine rotation, vibration, and ultrasonics. After drying, check every basket compartment — turn it upside down to check for hidden screws in corners.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Clean jewel holes with pegwood before the machine</div><div class="step-detail">Cut pegwood to a fine taper. Insert into each jewel hole and twist — this removes residual oil that the machine may not fully dissolve. Clean each hole from both sides. Wear finger cots throughout.</div></div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-body"><div class="step-title">Inspect every jewel hole after cleaning</div><div class="step-detail">Hold the plate so the light reflects off the surface around each hole. Any smear, cloudiness, or residue is clearly visible. Re-clean with fresh pegwood if necessary. The hole must be perfectly clear — residue absorbs the oil and prevents it reaching the pivot.</div></div></div>
+  </div>
+
+  <div class="callout green"><strong>After cleaning, proceed to assembly without delay.</strong> Cleaned brass surfaces begin to oxidise quickly once exposed to air. Moisture can also condense on cold parts. The window between cleaning and lubrication should be as short as possible — ideally the same session.</div>
+</div>
+
+<!-- 12 LUBRICANTS -->
+<div class="panel" id="p12">
+  <div class="ph">
+    <div class="ph-eyebrow">Assembly · Lubricant Reference</div>
+    <h1>Lubricants <span class="accent">Reference</span></h1>
+    <p>Three lubricants are required for the ETA 955.112. Each is specified by ETA for specific components and quantities. Using the wrong lubricant — or lubricating in the wrong place — causes premature failure.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <table class="lube-table">
+    <thead><tr><th>Lubricant</th><th>Type</th><th>Applied To</th><th>Quantity</th></tr></thead>
+    <tbody>
+      <tr><td>Moebius 9014<br>or 9034<br>or 9000</td><td>Fine oil (thin)</td><td>Train pivot holes (jewelled holes in plate and bridge), second arbor extended pivot (pre-oil before fitting), posts on dial side</td><td>One small drop per hole from a fine oiler. For a very small amount, charge the oiler near the edge of the oil — less tip contact = less oil retained.</td></tr>
+      <tr><td>Moebius HP-1300<br>or DS / D5</td><td>Thick oil / grease</td><td>Keyless work: setting lever pivot in plate, yoke post, winding and setting components. Also general bearing surfaces of levers.</td><td>Small amount applied to pivot/bearing surfaces only. Do not flood.</td></tr>
+      <tr><td>Moebius 9501<br>or 9504</td><td>Grease (friction)</td><td>Friction surface between the driving wheel and the cannon pinion — the controlled-slip friction that allows handsetting.</td><td>Applied to the friction contact points specifically. Too little and the cannon pinion slips during running; too much and it won't slip for setting.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout amber"><strong>Lubrication happens during assembly, not after.</strong> ETA's sequence lubricates components as each group is fitted. You cannot fully lubricate after the movement is assembled — the correct approach is to oil each group of pivots before fitting the next layer above them. Follow the assembly sequence on the following pages.</div>
+
+  <div class="sdiv"><span class="sdiv-tag">OILERS</span><div class="sdiv-line"></div><span class="sdiv-text">Oiler Use and Care</span></div>
+  <div class="cg">
+    <div class="cg-card"><div class="cg-head teal">Consistent Charge</div><div class="cg-body">The spade-tip oiler is designed so that dipping to the same depth each time picks up the same amount of oil. Consistent technique = consistent lubrication.</div></div>
+    <div class="cg-card"><div class="cg-head teal">Smaller Charge</div><div class="cg-body">For a smaller oil quantity, dip the oiler near the edge of the oil cup where the oil is shallower — the tip doesn't fully submerge and picks up less.</div></div>
+    <div class="cg-card"><div class="cg-head teal">Clean Between Uses</div><div class="cg-body">Press the oiler tip into pith wood to clean it before each use. A contaminated oiler deposits old oil — which degrades faster — into the fresh lubricant.</div></div>
+    <div class="cg-card"><div class="cg-head red">Remove Excess</div><div class="cg-body">If too much oil is applied, remove the excess with Rodico. Oil that migrates from jewel holes to nearby surfaces causes dirt adhesion and eventual failure.</div></div>
+  </div>
+</div>
+
+<!-- 13 STEP 1 -->
+<div class="panel" id="p13">
+  <div class="ph">
+    <div class="ph-eyebrow">Assembly · Step 1</div>
+    <h1>Stem &amp; <span class="accent">Sliding Pinion</span></h1>
+    <p>Assembly begins with the stem and sliding pinion on the dial side. The sliding pinion must be held in place as the stem is inserted — it has no support of its own until the stem is through.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Lubricate the stem</div><div class="step-detail">Apply a thin coat of thick oil (Moebius HP-1300 or DS) to the stem shank. This lubricates both the stem itself and the setting lever contact surface.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Hold the sliding pinion with tweezers</div><div class="step-detail">Grip the sliding pinion — it must be held in exactly the right position so the stem can pass through it. Once the stem is inserted, the sliding pinion is retained in place.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Insert the stem</div><div class="step-detail">Push the stem in until it seats. There is no need to press the setting lever — the sloping shoulder on the stem automatically pushes the setting lever out of the way as it enters. The setting lever spring clip (fitted later) then retains the stem.</div></div></div>
+  </div>
+
+  <div class="callout teal"><strong>The stem is easier to insert than to remove.</strong> The sloping face on the stem does the work — just push straight in. This is the reverse of removal where you had to press the setting lever deliberately.</div>
+</div>
+
+<!-- 14 STEP 2 -->
+<div class="panel" id="p14">
+  <div class="ph">
+    <div class="ph-eyebrow">Assembly · Step 2</div>
+    <h1>Keyless Work — <span class="accent">Dial Side</span></h1>
+    <p>Three keyless components are fitted now: the double corrector operating lever, setting lever jumper, and setting lever. Getting these engaged correctly is the most fiddly part of the 955.112 reassembly.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Oil the setting lever pivot hole in the plate</div><div class="step-detail">Apply fine oil (9014) to the hole in the plate where the setting lever pivot sits. Do this before fitting the lever.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Fit the double corrector operating lever first</div><div class="step-detail">The small pin on this lever must locate in the slot in the setting lever when it is fitted next. Place the corrector lever in position.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Fit the setting lever jumper</div><div class="step-detail">Place the jumper in position. The nib on the setting lever will rest on top of the jumper until the lever is properly seated.</div></div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-body"><div class="step-title">Fit the setting lever with stem in fully-out position</div><div class="step-detail">Position the stem in the hands-setting position (fully out). Fit the setting lever. The nib on the lever will sit on top of the jumper — it is NOT yet fully seated.</div></div></div>
+    <div class="step-item"><div class="step-num">5</div><div class="step-body"><div class="step-title">Tension the jumper with pegwood</div><div class="step-detail">Use a piece of pegwood to press the setting lever gently downward while simultaneously pushing the jumper so it slips behind the nib on the setting lever. You will feel the lever click into position. The pin on the double corrector lever drops fully into the slot in the setting lever at the same moment.</div></div></div>
+    <div class="step-item"><div class="step-num">6</div><div class="step-body"><div class="step-title">Verify the jumper is fully seated</div><div class="step-detail">The jumper must be pressed fully into the recess in the plate. The nib must sit in the jumper. Check both under magnification. <strong>Do not push the stem in to test</strong> — if you do, the setting lever will spring over the jumper and you must repeat this entire step.</div></div></div>
+  </div>
+
+  <div class="warn"><span class="warn-icon">⚠</span><div class="warn-text"><strong>Do not test the keyless mechanism by pushing the stem in at this stage.</strong> The setting lever is only held by the jumper spring pressure. Pushing the stem in will lever it out of position. Full testing only after the setting lever spring clip is fitted in Step 3.</div></div>
+</div>
+
+<!-- 15 STEP 3 -->
+<div class="panel" id="p15">
+  <div class="ph">
+    <div class="ph-eyebrow">Assembly · Step 3</div>
+    <h1>Setting Lever <span class="accent">Spring Clip</span></h1>
+    <p>The spring clip locks the setting lever permanently in place from the back of the movement. The groove in the end of the setting lever must be fully engaged in the clip's slot — partial engagement prevents the electronic module distance piece from seating correctly.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Turn the movement over</div><div class="step-detail">The grooved end of the setting lever will be protruding through the plate on the movement back side. Do not apply downward pressure on the setting lever — only the jumper is holding it, and downward force from the back will push it out of position on the dial side.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Compress and slide the clip into position</div><div class="step-detail">The spring clip has a hole large enough to pass over the end of the setting lever, and a narrower slot leading from the hole. Compress the clip slightly, pass it over the lever end, then slide it so the slot engages the turned recess (groove) at the lever tip. This is the reversal of removal.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Verify full engagement</div><div class="step-detail">The groove at the end of the lever must be located at the far end of the slot in the spring clip — not halfway through. Partial engagement means the clip will not seat correctly, and the electronic module distance piece will not locate properly when fitted later.</div></div></div>
+  </div>
+
+  <div class="callout"><strong>The spring clip is under tension.</strong> Have a piece of Rodico nearby to catch it if it springs free. Once correctly fitted, it should sit firmly with no tendency to move.</div>
+</div>
+
+<!-- 16 STEP 4 -->
+<div class="panel" id="p16">
+  <div class="ph">
+    <div class="ph-eyebrow">Assembly · Step 4</div>
+    <h1>Train <span class="accent">&amp; Bridge</span></h1>
+    <p>The train components are fitted next, with the rotor requiring the most care due to its strong magnetic attraction to the stator. Pre-oiling the second arbor pivot is specified by ETA before it goes in.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">ORDER</span><div class="sdiv-line"></div><span class="sdiv-text">Train Fitting Sequence</span></div>
+  <div class="asm-flow">
+    <div class="asm-node">Third wheel</div>
+    <span class="asm-arrow">→</span>
+    <div class="asm-node">Rotor</div>
+    <span class="asm-arrow">→</span>
+    <div class="asm-node">Second wheel</div>
+    <span class="asm-arrow">→</span>
+    <div class="asm-node">Intermediate wheel</div>
+    <span class="asm-arrow">→</span>
+    <div class="asm-node">Stop lever &amp; switch</div>
+    <span class="asm-arrow">→</span>
+    <div class="asm-node">Train bridge</div>
+  </div>
+
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Clean pivots in pith wood, blow clean</div><div class="step-detail">Press each arbor pivot into a block of pith wood to clean it. Use a blower to remove any remaining residue. Pivots must be completely clean before oiling.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Pre-oil the second arbor extended front pivot</div><div class="step-detail">ETA specifies that the second arbor's long extended pivot (which carries the seconds hand) is pre-oiled with a very small quantity of fine oil (9014 or 9000) <strong>before it is placed in the plate</strong>. Apply one tiny drop to the pivot tip.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Fit the rotor — patience required</div><div class="step-detail">The rotor magnet is attracted powerfully to the stator. This makes fitting it accurately very difficult. Technique: hold the rotor from above and guide the pivot into the lower jewel hole. The magnetic pull will try to slam it sideways.<br><br><strong>Alternative method:</strong> Place an old, clean rotor underneath the plate directly below where the rotor will sit. The two magnets attract through the plate and hold the rotor upright, making pivot alignment easy. Remove the old rotor after the main rotor is seated.</div></div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-body"><div class="step-title">Lower the train bridge — do not slide</div><div class="step-detail">Align the bridge above the plate so steady pins are lined up with their holes. Lower the bridge straight down — sliding it damages the pivots. Use pegwood to gently press the bridge while guiding arbors with a clean oiler or fine tweezers until all pivots are seated in the bridge jewels. Once all pivots are through, fit the screw and check the train turns freely before final tightening.</div></div></div>
+    <div class="step-item"><div class="step-num">5</div><div class="step-body"><div class="step-title">Oil train pivot holes — movement side</div><div class="step-detail">Once the bridge is secure, oil all pivot holes on this side with fine oil (9000 or 9014). One drop per hole. Check each oilsink — the oil should form a clean meniscus in the sink, not overflow onto the bridge surface.</div></div></div>
+  </div>
+</div>
+
+<!-- 17 STEP 5 -->
+<div class="panel" id="p17">
+  <div class="ph">
+    <div class="ph-eyebrow">Assembly · Step 5</div>
+    <h1>Motion Work <span class="accent">&amp; Keyless</span></h1>
+    <p>Turn the movement over to the dial side. Oil the pivot holes on this side before fitting components above them. The cannon pinion friction gets a different lubricant — the grease that controls hand-setting slip.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Oil dial-side train pivots and posts</div><div class="step-detail">Before anything goes in, oil the exposed pivot holes on the dial side with fine oil. Also oil the posts that the keyless components will sit on. This is your only opportunity to oil these points before components cover them.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Lubricate the keyless work posts</div><div class="step-detail">Apply thick oil (HP-1300 or DS) to the setting lever pivot, the post for the yoke, and other keyless bearing surfaces. Do this before fitting the components.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Fit the cannon pinion — lubricate the friction</div><div class="step-detail">The cannon pinion and driving wheel is a sub-assembly with a friction arrangement between the two parts. Apply <strong>Moebius 9501 or 9504</strong> (friction grease) to the friction contact points between the driving wheel and cannon pinion before fitting. This grease controls how much torque the cannon pinion slips at during hand-setting.</div></div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-body"><div class="step-title">Fit motion work and keyless components</div><div class="step-detail">Fit the first five keyless and motion work components in the order shown in ETA's Technical Information. Complete the oiling of each group as you go.</div></div></div>
+    <div class="step-item"><div class="step-num">5</div><div class="step-body"><div class="step-title">Refit the minute train bridge — check yoke spring position</div><div class="step-detail">Before securing the minute train bridge screw, verify the yoke spring is pressing correctly against the edge of the yoke. This is the bridge's yoke-spring function — if the spring is not engaged, the yoke will not return positively and the stem positions will feel loose.</div></div></div>
+    <div class="step-item"><div class="step-num">6</div><div class="step-body"><div class="step-title">Test keyless mechanism — all three positions</div><div class="step-detail">With the minute train bridge fitted and secured, test the stem in all three positions before continuing. Each position must be positive and distinct. Date corrector must engage in the correct direction only. If anything feels wrong, correct it now before the date mechanism is fitted above it.</div></div></div>
+  </div>
+</div>
+
+<!-- 18 STEP 6 -->
+<div class="panel" id="p18">
+  <div class="ph">
+    <div class="ph-eyebrow">Assembly · Step 6</div>
+    <h1>Replacing the <span class="accent">Date Indicator</span></h1>
+    <p>The date indicator slides in under the minute train bridge edge. The driving wheel feeds under the indicator from the side. The date jumper is tensioned when in position and must be lubricated after fitting.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Slide the date indicator under the minute train bridge</div><div class="step-detail">Angle the indicator so its teeth slide under the edge of the minute train bridge and it seats into the recess in the plate. The bridge both supports the indicator from above and acts as a bearing surface for it to ride against.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Slide the date indicator driving wheel under the indicator</div><div class="step-detail">Feed the driving wheel under the date indicator until it locates onto its post. The indicator sits between the flange and the wheel of the driving wheel — the flange keeps it from lifting, the wheel engages its teeth.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Fit the intermediate date wheel</div><div class="step-detail">Place the intermediate date wheel in position. Recall that this wheel is driven by the hour wheel (not currently fitted) — the chain only closes when the hour wheel is installed with the dial.</div></div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-body"><div class="step-title">Fit the date jumper with care</div><div class="step-detail">The date jumper is slightly tensioned when in position. Place it over its steady pin and ensure it is correctly engaged between two teeth on the date indicator before releasing it.</div></div></div>
+    <div class="step-item"><div class="step-num">5</div><div class="step-body"><div class="step-title">Replace maintaining plate and screw</div><div class="step-detail">Fit the maintaining plate to secure the date jumper and retain the intermediate date wheel and indicator. Tighten the screw.</div></div></div>
+    <div class="step-item"><div class="step-num">6</div><div class="step-body"><div class="step-title">Lubricate the date jumper</div><div class="step-detail">ETA specifies a larger quantity of oil on the date jumper than on train pivots. Apply oil once, then advance the date indicator half a turn, apply more oil, and advance another half turn. This distributes the lubricant to all teeth on the indicator ring — not just the current position.</div></div></div>
+    <div class="step-item"><div class="step-num">7</div><div class="step-body"><div class="step-title">Test date correction function</div><div class="step-detail">Pull the crown to the middle position and turn it in the correcting direction — the date should advance. Turn in the opposite direction — nothing should happen. Stem fully out — cannon pinion turns, hands can be set. Stem fully in — crown turns freely.</div></div></div>
+  </div>
+</div>
+
+<!-- 19 STEP 7 -->
+<div class="panel" id="p19">
+  <div class="ph">
+    <div class="ph-eyebrow">Assembly · Step 7</div>
+    <h1>Electronic Module <span class="accent">&amp; Final Assembly</span></h1>
+    <p>The final stage installs the electronic module, magnetic screen, and remaining back-of-movement components. The stop lever position must be verified before the module goes in — it may have shifted when the movement was turned over.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Verify the stop lever and switch position</div><div class="step-detail">The stop lever may have moved or fallen when the movement was turned over to fit the motion work. Confirm it is correctly seated: with the stem pressed fully in, one end sits in the groove of the sliding pinion, and the two arms span a hole in the plate. A pin on the electronic module will fit between these arms.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Fit the electronic module distance piece</div><div class="step-detail">The two steady pins of the distance piece locate into the plate. When correctly positioned, the setting lever spring clip (already fitted in Step 3) should sit into the recess in the distance piece. If it doesn't, the clip is not fully engaged in the setting lever groove — remove the distance piece and adjust the clip.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Fit the battery insulator</div><div class="step-detail">Place the battery insulator in position before the electronic module. This prevents a short circuit between the battery and main plate.</div></div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-body"><div class="step-title">Fit the electronic module — stem pressed fully in</div><div class="step-detail">The module must be fitted with the stem in the fully-in position. This ensures the pin on the back of the module fits between the correct arms of the stop lever and enters the hole in the plate. The switch must be on the correct side of the pin. <strong>Check this orientation carefully</strong> before securing screws.</div></div></div>
+    <div class="step-item"><div class="step-num">5</div><div class="step-body"><div class="step-title">Fit the upper magnetic screen first, then tighten module screws</div><div class="step-detail">Position the upper magnetic screen before tightening the module screws. The screen protects the coil from a slipping screwdriver during the final tightening. Once the screen is in place, tighten the module screws. <strong>Remember: one screw is shorter than the others</strong> — put it in the correct position as noted during disassembly.</div></div></div>
+    <div class="step-item"><div class="step-num">6</div><div class="step-body"><div class="step-title">Fit the battery bridle</div><div class="step-detail">Replace the battery clamp/bridle. The battery itself will be fitted after testing.</div></div></div>
+  </div>
+
+  <div class="callout red"><strong>Short screw alert.</strong> One of the electronic module screws is shorter than the others. Fitting a long screw in the short position will damage the plate or components beneath. If you didn't note the position during disassembly, compare screw lengths carefully before tightening any of them.</div>
+</div>
+
+<!-- 20 POST-SERVICE TESTING -->
+<div class="panel" id="p20">
+  <div class="ph">
+    <div class="ph-eyebrow">Final Testing</div>
+    <h1>Post-Service <span class="accent">Testing</span></h1>
+    <p>Before fitting hands, dial, and battery, reconnect the movement to the power supply and retest. Compare results to pre-service readings. The service is only complete when all figures are within specification.</p>
+    <div class="ph-rule"></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">CONSUMPTION</span><div class="sdiv-line"></div><span class="sdiv-text">Current Consumption — Before vs. After</span></div>
+  <div class="result-row">
+    <div class="result-card"><div class="rc-label">Specification</div><div class="rc-val blue" style="font-size:16px;">&lt;1.3 μA</div><div class="rc-note">ETA maximum</div></div>
+    <div class="result-card"><div class="rc-label">Pre-Service</div><div class="rc-val bad">3.85 μA</div><div class="rc-note">3× over spec — train friction</div></div>
+    <div class="result-card"><div class="rc-label">Post-Service</div><div class="rc-val good">0.86 μA</div><div class="rc-note">Well within spec ✓</div></div>
+    <div class="result-card"><div class="rc-label">Improvement</div><div class="rc-val good" style="font-size:16px;">–78%</div><div class="rc-note">Dramatic improvement from cleaning</div></div>
+  </div>
+
+  <div class="sdiv"><span class="sdiv-tag">STOP LEVER</span><div class="sdiv-line"></div><span class="sdiv-text">Stop Lever &amp; Switch Test</span></div>
+  <div class="result-row">
+    <div class="result-card"><div class="rc-label">Spec — Stopped</div><div class="rc-val blue" style="font-size:16px;">&lt;0.5 μA</div><div class="rc-note">Crown pulled out</div></div>
+    <div class="result-card"><div class="rc-label">Result — Stopped</div><div class="rc-val good">0.12 μA</div><div class="rc-note">Well within spec ✓</div></div>
+  </div>
+  <p class="prose">Pull the crown to the fully-out position. The watch should stop immediately — the stop lever arrests the second arbor and the circuit switch cuts motor pulses. The consumption figure should drop dramatically to well under 0.5 μA. Push the crown back in — the watch restarts and consumption rises back to the running figure.</p>
+
+  <div class="sdiv"><span class="sdiv-tag">COMPLETE</span><div class="sdiv-line"></div><span class="sdiv-text">Service Complete — Final Steps</span></div>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">✓</div><div class="step-body"><div class="step-title">Fit the battery</div><div class="step-detail">Install a fresh, correct-specification silver oxide battery (low drain for this movement). Secure the battery bridle screw. Do not overtighten.</div></div></div>
+    <div class="step-item"><div class="step-num">✓</div><div class="step-body"><div class="step-title">Refit the dial and hour wheel</div><div class="step-detail">Place the hour wheel back on its post. Position the dial correctly and engage both spring clips to secure the dial feet. Verify the dial is correctly oriented before pressing the clips home.</div></div></div>
+    <div class="step-item"><div class="step-num">✓</div><div class="step-body"><div class="step-title">Refit hands</div><div class="step-detail">Set time to 12:00. Fit the hour hand at 12 o'clock, then the minute hand. Fit the seconds hand at 12 (zero). Use a hand press — never push by thumb. Rotate hands through full revolution and check clearance between all hands and the dial in every position.</div></div></div>
+    <div class="step-item"><div class="step-num">✓</div><div class="step-body"><div class="step-title">Replace the case back</div><div class="step-detail">Reinsert the stem. Re-examine the case back gasket — replace if deformed or damaged. Apply a thin smear of silicone grease to maintain water resistance. Press or screw the back closed. Verify the case back is fully seated all the way around.</div></div></div>
+    <div class="step-item"><div class="step-num">✓</div><div class="step-body"><div class="step-title">Final rate check</div><div class="step-detail">If rate equipment is available, confirm the rate is within specification after a fresh battery is fitted. Note the final figures and rate for the service record.</div></div></div>
+  </div>
+
+  <div class="callout green"><strong>Service successful.</strong> Pre-service consumption 3.85 μA → post-service 0.86 μA. Stop lever functioning correctly at 0.12 μA stopped. Rate confirmed at 2.63 seconds per month. The high current consumption caused by dirty, dried train pivots has been fully resolved through cleaning and fresh lubrication.</div>
+</div>
+
+</main>
+</div>
+
+<script>
+function nav(el, id){
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(id).classList.add('active');
+  if(window.innerWidth<=820) document.querySelector('.sidebar').classList.remove('open');
+  document.querySelector('.main').scrollTop=0;
+}
+</script>
+</body>
+</html>
